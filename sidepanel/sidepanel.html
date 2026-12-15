@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>제타 스토리 노트</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="cover" id="cover" aria-hidden="true"></div>
+      <div class="titles">
+        <div class="eyebrow">STORY NOTE</div>
+        <h1 id="title">제타 스토리 노트</h1>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="btn-export" title="마크다운으로 내보내기" aria-label="마크다운으로 내보내기">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14.5V16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings" title="설정" aria-label="설정">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16.2 11.6a6.6 6.6 0 0 0 0-3.2l1.5-1.2-1.5-2.6-1.8.7a6.4 6.4 0 0 0-2.8-1.6L11.4 2h-3l-.3 1.9a6.4 6.4 0 0 0-2.7 1.6l-1.8-.7-1.5 2.6 1.5 1.2a6.6 6.6 0 0 0 0 3.2l-1.5 1.2 1.5 2.6 1.8-.7a6.4 6.4 0 0 0 2.7 1.6l.3 1.9h3l.3-1.9a6.4 6.4 0 0 0 2.8-1.6l1.8.7 1.5-2.6-1.5-1.2Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="now" class="active">지금</button>
+    <button role="tab" data-tab="timeline">타임라인</button>
+    <button role="tab" data-tab="people">인물</button>
+    <button role="tab" data-tab="lines">대사집</button>
+  </nav>
+
+  <main id="view" tabindex="-1"></main>
+
+  <div class="modal" id="card-modal" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <strong>명대사 카드</strong>
+        <button class="icon-btn" data-close aria-label="닫기">✕</button>
+      </div>
+      <div class="card-preview"><canvas id="card-canvas"></canvas></div>
+      <div class="option-row" id="card-themes"></div>
+      <div class="option-row" id="card-ratios"></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" id="card-copy">이미지 복사</button>
+        <button class="btn primary" id="card-save">PNG 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="settings-modal" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <strong>설정</strong>
+        <button class="icon-btn" data-close aria-label="닫기">✕</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="set-toast"><span>장면 전환 알림 띄우기</span><small>대화 중 일차나 장소가 바뀌면 채팅 화면 위에 알려줘요.</small></label>
+      <label class="toggle"><input type="checkbox" id="set-launcher"><span>채팅방에 「스토리 노트」 버튼 표시</span><small>끄면 툴바 아이콘으로만 열 수 있어요.</small></label>
+      <div class="danger">
+        <button class="btn ghost danger-btn" id="btn-clear">이 대화방 기록 지우기</button>
+        <small>모든 기록은 이 브라우저에만 저장되고 밖으로 보내지 않아요.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+
+  <script src="../src/story.js"></script>
+  <script src="card.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
