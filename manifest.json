@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "제타 스토리 노트",
+  "short_name": "스토리 노트",
+  "version": "1.0.0",
+  "description": "제타 대화를 장면·인물·대사로 자동 정리해 주는 사이드 패널. 명대사 카드 만들기, 장면 전환 알림, 마크다운 내보내기까지.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "제타 스토리 노트 열기",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "unlimitedStorage", "sidePanel"],
+  "host_permissions": [
+    "https://zeta-ai.io/*",
+    "https://image.zeta-ai.io/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://zeta-ai.io/*"],
+      "js": ["src/inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://zeta-ai.io/*"],
+      "js": ["src/story.js", "src/content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
