@@ -1,4 +1,4 @@
-// 제타 스토리 노트 — 서비스 워커
+// 서비스 워커: 사이드 패널 열기
 const enableActionPanel = () =>
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 

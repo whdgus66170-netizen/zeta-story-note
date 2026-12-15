@@ -3,7 +3,7 @@
   "name": "제타 스토리 노트",
   "short_name": "스토리 노트",
   "version": "1.0.0",
-  "description": "제타 대화를 장면·인물·대사로 자동 정리해 주는 사이드 패널. 명대사 카드 만들기, 장면 전환 알림, 마크다운 내보내기까지.",
+  "description": "제타 대화를 장면, 인물, 대사별로 정리해서 옆에 보여 줍니다.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",
@@ -12,7 +12,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "제타 스토리 노트 열기",
+    "default_title": "스토리 노트 열기",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"
