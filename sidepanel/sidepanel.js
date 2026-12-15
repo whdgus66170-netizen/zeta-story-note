@@ -1,5 +1,5 @@
 /*
- * 제타 스토리 노트 — 사이드 패널
+ * 스토리 노트 사이드 패널
  */
 (() => {
   const ZSN = globalThis.ZSN;
@@ -137,23 +137,21 @@
     if (plot && plot.imageUrl) {
       cover.style.backgroundImage = `url('${plot.imageUrl.replace(/'/g, '%27')}')`;
       cover.classList.remove('empty');
-      cover.textContent = '';
     } else {
       cover.style.backgroundImage = '';
       cover.classList.add('empty');
-      cover.textContent = '📖';
     }
-    $('#title').textContent = (plot && plot.title) || '제타 스토리 노트';
+    $('#title').textContent = (plot && plot.title) || '스토리 노트';
     const s = data.story;
     $('#meta').textContent = s && s.messageCount
-      ? `메시지 ${s.messageCount} · ${s.chaptered ? '챕터' : '장면'} ${s.scenes.length} · 대사 ${s.lines.length}`
-      : '대화를 장면·인물·대사로 정리해요';
+      ? `메시지 ${s.messageCount}개, ${s.chaptered ? '챕터' : '장면'} ${s.scenes.length}개`
+      : '';
     $('#btn-export').disabled = data.mode !== 'ready';
     document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === ui.tab));
   }
 
-  function emptyState(glyph, title, body) {
-    return `<div class="empty-state"><div class="glyph">${glyph}</div><h2>${title}</h2><p>${body}</p></div>`;
+  function emptyState(title, body) {
+    return `<div class="empty-state"><h2>${title}</h2>${body ? `<p>${body}</p>` : ''}</div>`;
   }
 
   function render() {
@@ -162,9 +160,9 @@
     const caret = focused ? document.activeElement.selectionStart : null;
 
     if (data.mode === 'loading') view.innerHTML = '';
-    else if (data.mode === 'not-zeta') view.innerHTML = emptyState('🌙', '제타 대화방에서 열어주세요', '<b>zeta-ai.io</b>에서 캐릭터와 대화를 시작하면, 여기에 스토리 노트가 자동으로 만들어져요.');
-    else if (data.mode === 'no-room') view.innerHTML = emptyState('💬', '대화방에 들어가면 시작돼요', '캐릭터 대화방을 열면 대화 내용을 읽어서 장면·인물·대사로 정리해 둘게요.');
-    else if (data.mode === 'empty') view.innerHTML = emptyState('✨', '아직 정리된 대화가 없어요', '확장 프로그램을 설치하기 전에 열어둔 대화방이라면 <kbd>F5</kbd>로 새로고침해 주세요. 지금까지의 대화를 불러와 정리해요.');
+    else if (data.mode === 'not-zeta') view.innerHTML = emptyState('제타 대화방에서 열어 주세요', 'zeta-ai.io에서 대화를 하면 여기에 정리돼요.');
+    else if (data.mode === 'no-room') view.innerHTML = emptyState('대화방에 들어가면 시작돼요', '');
+    else if (data.mode === 'empty') view.innerHTML = emptyState('아직 정리된 대화가 없어요', '설치 전에 열어 둔 대화방이면 새로고침(F5) 해 주세요.');
     else {
       const fn = { now: renderNow, timeline: renderTimeline, people: renderPeople, lines: renderLines }[ui.tab];
       view.innerHTML = fn();
@@ -181,13 +179,13 @@
     if (compact) {
       return `<div class="line-tools">
         <button data-action="fav" data-key="${esc(line.key)}" class="${fav ? 'on' : ''}" title="${fav ? '즐겨찾기 해제' : '즐겨찾기'}">${fav ? '★' : '☆'}</button>
-        <button data-action="card" data-key="${esc(line.key)}" title="명대사 카드 만들기">🃏</button>
-        <button data-action="copy" data-key="${esc(line.key)}" title="복사">⧉</button>
+        <button data-action="card" data-key="${esc(line.key)}">카드</button>
+        <button data-action="copy" data-key="${esc(line.key)}">복사</button>
       </div>`;
     }
     return `<div class="tools">
-      <button class="btn small ${fav ? 'on' : ''}" data-action="fav" data-key="${esc(line.key)}">${fav ? '★ 즐겨찾음' : '☆ 즐겨찾기'}</button>
-      <button class="btn small" data-action="card" data-key="${esc(line.key)}">🃏 카드 만들기</button>
+      <button class="btn small ${fav ? 'on' : ''}" data-action="fav" data-key="${esc(line.key)}">${fav ? '즐겨찾기 해제' : '즐겨찾기'}</button>
+      <button class="btn small" data-action="card" data-key="${esc(line.key)}">카드 만들기</button>
       <button class="btn small ghost" data-action="copy" data-key="${esc(line.key)}">복사</button>
     </div>`;
   }
@@ -198,11 +196,11 @@
     const plot = data.record.plot || {};
     const heroImg = plot.imageUrl ? `--hero-img:url('${esc(plot.imageUrl)}')` : '';
     const facts = [];
-    if (s.current.day) facts.push(['📅', s.current.day]);
-    if (s.current.place) facts.push(['📍', s.current.place]);
-    if (s.current.time) facts.push(['⏰', s.current.time]);
-    if (s.current.situation) facts.push(['🎬', s.current.situation]);
-    if (scene && scene.extra) scene.extra.slice(0, 3).forEach((e) => facts.push(['•', `${e.label} ${e.value}`]));
+    if (s.current.day) facts.push(['날짜', s.current.day]);
+    if (s.current.place) facts.push(['장소', s.current.place]);
+    if (s.current.time) facts.push(['시간', s.current.time]);
+    if (s.current.situation) facts.push(['상황', s.current.situation]);
+    if (scene && scene.extra) scene.extra.slice(0, 3).forEach((e) => facts.push([e.label, e.value]));
 
     const castNames = scene ? [...scene.speakers] : [];
     const cast = castNames.map((n) => speakerByName(n)).filter((sp) => sp && !sp.isNarrator);
@@ -212,26 +210,23 @@
 
     return `
       <section class="hero" style="${heroImg}">
-        <div class="scene-no">${s.chaptered ? 'CHAPTER' : 'SCENE'} ${s.scenes.length}</div>
+        <div class="scene-no">${s.chaptered ? '챕터' : '장면'} ${s.scenes.length}</div>
         <h2>${esc(scene ? ZSN.sceneTitle(scene) : '프롤로그')}</h2>
-        <div class="facts">
-          ${facts.length ? facts.map(([i, v]) => `<div class="fact"><span>${i}</span><b>${esc(v)}</b></div>`).join('')
-            : '<div class="fact"><span>ℹ️</span><span>이 대화방은 상황창(📅·📍·🎬)이 없어서, 대화 흐름대로 챕터를 나눠 정리해요.</span></div>'}
-        </div>
+        ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div class="fact"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
         <div class="stats">
           <div class="stat"><b>${s.scenes.length}</b><span>${s.chaptered ? '챕터' : '장면'}</span></div>
           <div class="stat"><b>${s.lines.filter((l) => !l.isUser).length}</b><span>캐릭터 대사</span></div>
-          <div class="stat"><b>${myTurns}</b><span>내 턴</span></div>
+          <div class="stat"><b>${myTurns}</b><span>내가 보낸 말</span></div>
         </div>
       </section>
 
       ${cast.length ? `<section>
-        <div class="section-title">이 장면의 인물</div>
+        <div class="section-title">이 장면 인물</div>
         <div class="chips">${cast.map((sp) => `<button class="chip" data-action="person-lines" data-name="${esc(sp.name)}">${avatar(sp.name)}${esc(sp.name)}${sp.isUser ? ' <span class="count">나</span>' : ''}</button>`).join('')}</div>
       </section>` : ''}
 
       ${lastLine ? `<section>
-        <div class="section-title">방금 나온 대사 <small>${esc(sceneLabel(lastLine.scene))}</small></div>
+        <div class="section-title">방금 나온 대사</div>
         <div class="quote" style="--sp:${colorOf(lastLine.speaker)}">
           <div class="who">${esc(lastLine.speaker)}</div>
           <div class="what">${esc(lastLine.text)}</div>
@@ -240,12 +235,12 @@
       </section>` : ''}
 
       ${prev.length ? `<section>
-        <div class="section-title">지난 장면 <small>눌러서 타임라인에서 보기</small></div>
+        <div class="section-title">지난 장면</div>
         <div class="mini-list">${prev.map((sc) => `
           <button class="mini" data-action="goto-scene" data-scene="${sc.index}">
-            <span class="no">${String(sc.index + 1).padStart(2, '0')}</span>
+            <span class="no">${sc.index + 1}</span>
             <div><div class="t">${esc(ZSN.sceneTitle(sc))}</div>
-            <div class="s">${esc(sc.beats.length ? `🎬 ${sc.beats[sc.beats.length - 1].text}` : sc.firstLine ? `${sc.firstLine.speaker}: ${sc.firstLine.text}` : `메시지 ${sc.messageIds.length}개`)}</div></div>
+            <div class="s">${esc(sc.beats.length ? sc.beats[sc.beats.length - 1].text : sc.firstLine ? `${sc.firstLine.speaker}: ${sc.firstLine.text}` : `메시지 ${sc.messageIds.length}개`)}</div></div>
           </button>`).join('')}</div>
       </section>` : ''}
     `;
@@ -254,24 +249,28 @@
   function renderTimeline() {
     const s = data.story;
     const lastIdx = s.scenes.length - 1;
+    const unit = s.chaptered ? '챕터' : '장면';
     return `
-      <div class="section-title">${s.chaptered ? '챕터' : '장면'} ${s.scenes.length}개 <small>${s.chaptered ? '유저 턴 8번마다 나눠요' : '일차·장소가 바뀔 때마다 나눠요'}</small></div>
+      <div class="section-title">${unit} ${s.scenes.length}개</div>
       <div class="timeline">
         ${s.scenes.map((sc) => {
           const open = ui.expanded.has(sc.index);
           const sceneLines = open ? s.lines.filter((l) => l.scene === sc.index) : [];
           const speakers = [...sc.speakers].filter((n) => { const sp = speakerByName(n); return sp && !sp.isUser; });
+          const meta = [`메시지 ${sc.messageIds.length}개`];
+          if (speakers.length) meta.push(speakers.join(', '));
+          if (sc.time) meta.push(sc.time);
           return `
           <div class="t-item ${sc.index === lastIdx ? 'current' : ''}" id="scene-${sc.index}">
             <div class="t-card">
               <button class="t-head" data-action="toggle-scene" data-scene="${sc.index}" aria-expanded="${open}">
-                <div class="no">${sc.chapter ? 'CHAPTER' : 'SCENE'} ${String(sc.index + 1).padStart(2, '0')}${sc.index === lastIdx ? ' · 지금' : ''}</div>
+                <div class="no">${unit} ${sc.index + 1}${sc.index === lastIdx ? '<span class="now">지금</span>' : ''}</div>
                 <div class="t">${esc(ZSN.sceneTitle(sc))}</div>
-                <div class="m">메시지 ${sc.messageIds.length} · 대사 ${sc.lineCount}${speakers.length ? ` · ${esc(speakers.join(', '))}` : ''}${sc.time ? ` · ⏰ ${esc(sc.time)}` : ''}</div>
+                <div class="m">${esc(meta.join(' / '))}</div>
               </button>
-              ${sc.beats.length ? `<ul class="beats">${sc.beats.map((b) => `<li><span>🎬</span><span>${esc(b.text)}</span></li>`).join('')}</ul>` : ''}
+              ${sc.beats.length ? `<ul class="beats">${sc.beats.map((b) => `<li>${esc(b.text)}</li>`).join('')}</ul>` : ''}
               ${!open && sc.firstLine ? `<div class="t-quote" style="--sp:${colorOf(sc.firstLine.speaker)}"><b>${esc(sc.firstLine.speaker)}</b>${esc(sc.firstLine.text)}</div>` : ''}
-              ${open ? `<div class="t-transcript">${sceneLines.length ? sceneLines.map((l) => `<div class="t-line ${l.isUser ? 'me' : ''}" style="--sp:${colorOf(l.speaker)}"><b>${esc(l.speaker)}</b>${esc(l.text)}</div>`).join('') : '<div class="t-line me">이 장면에는 지문만 있어요.</div>'}</div>` : ''}
+              ${open ? `<div class="t-transcript">${sceneLines.length ? sceneLines.map((l) => `<div class="t-line ${l.isUser ? 'me' : ''}" style="--sp:${colorOf(l.speaker)}"><b>${esc(l.speaker)}</b>${esc(l.text)}</div>`).join('') : '<div class="t-line me">대사 없음</div>'}</div>` : ''}
             </div>
           </div>`;
         }).join('')}
@@ -282,30 +281,26 @@
     const s = data.story;
     const people = s.speakers.filter((sp) => !sp.isNarrator).sort((a, b) => (a.isUser - b.isUser) || (b.lineCount - a.lineCount));
     const max = Math.max(1, ...people.map((p) => p.lineCount));
-    const narrator = s.speakers.find((sp) => sp.isNarrator);
-    const plotChars = ((data.record.plot && data.record.plot.characters) || []).map((c) => c.name);
-    const notYet = plotChars.filter((n) => n && !people.some((p) => p.name === n || p.name.includes(n)) && !/설정|세계관|시스템|가이드/.test(n));
 
     return `
-      <div class="section-title">등장인물 ${people.length}명 <small>대사가 많은 순</small></div>
+      <div class="section-title">등장인물 ${people.length}명</div>
       <div class="people">
         ${people.map((p) => `
           <div class="person" style="--sp:${spColor(p)}">
             ${avatar(p.name, 'lg')}
             <div>
               <div class="name">${esc(p.name)}${p.isUser ? '<span class="tag">나</span>' : ''}</div>
-              <div class="sub">대사 ${p.lineCount}줄 · ${p.scenes.size}개 장면 · 첫 등장 ${esc(sceneLabel(p.firstScene))}</div>
+              <div class="sub">대사 ${p.lineCount}줄, 장면 ${p.scenes.size}개</div>
+              <div class="sub">첫 등장: ${esc(sceneLabel(p.firstScene))}</div>
               <div class="bar"><i style="width:${Math.round((p.lineCount / max) * 100)}%"></i></div>
-              ${p.lastLine ? `<div class="last">“${esc(p.lastLine.text)}”</div>` : ''}
+              ${p.lastLine ? `<div class="last">"${esc(p.lastLine.text)}"</div>` : ''}
               <div class="row">
-                <button class="btn small" data-action="person-lines" data-name="${esc(p.name)}">대사 모아보기</button>
-                ${p.lastLine && !p.isUser ? `<button class="btn small ghost" data-action="card" data-key="${esc(p.lastLine.key)}">🃏 최근 대사 카드</button>` : ''}
+                <button class="btn small" data-action="person-lines" data-name="${esc(p.name)}">대사 보기</button>
+                ${p.lastLine && !p.isUser ? `<button class="btn small ghost" data-action="card" data-key="${esc(p.lastLine.key)}">카드 만들기</button>` : ''}
               </div>
             </div>
           </div>`).join('')}
       </div>
-      ${narrator ? `<p class="muted-note">📜 내레이터 지문 ${narrator.messageCount}번은 인물 목록에서 뺐어요.</p>` : ''}
-      ${notYet.length ? `<p class="muted-note">아직 대사가 없는 캐릭터: ${notYet.map(esc).join(', ')}</p>` : ''}
     `;
   }
 
@@ -344,7 +339,7 @@
       let head = '';
       if (l.scene !== lastScene) {
         lastScene = l.scene;
-        head = `<div class="line-group">${String(l.scene + 1).padStart(2, '0')} · ${esc(sceneLabel(l.scene))}</div>`;
+        head = `<div class="line-group">${l.scene + 1}. ${esc(sceneLabel(l.scene))}</div>`;
       }
       return `${head}<div class="line ${l.isUser ? 'me' : ''}" style="--sp:${colorOf(l.speaker)}">
         <div><div class="who">${esc(l.speaker)}</div><div class="what">${highlight(l.text, ui.query.trim())}</div></div>
@@ -355,15 +350,15 @@
     return `
       <label class="search">
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13.2 13.2 3.3 3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <input id="q" type="search" placeholder="대사 검색 (예: 보고싶었어요)" value="${esc(ui.query)}" autocomplete="off">
+        <input id="q" type="search" placeholder="대사 검색" value="${esc(ui.query)}" autocomplete="off">
       </label>
       <div class="chips filter-row">
         <button class="chip text-only ${!ui.speaker && !ui.favOnly ? 'active' : ''}" data-action="filter-all">전체 <span class="count">${s.lines.length}</span></button>
-        <button class="chip text-only ${ui.favOnly ? 'active' : ''}" data-action="filter-fav">★ 즐겨찾기 <span class="count">${data.favorites.length}</span></button>
+        <button class="chip text-only ${ui.favOnly ? 'active' : ''}" data-action="filter-fav">즐겨찾기 <span class="count">${data.favorites.length}</span></button>
         ${people.map((p) => `<button class="chip ${ui.speaker === p.name ? 'active' : ''}" data-action="filter-speaker" data-name="${esc(p.name)}">${avatar(p.name)}${esc(p.name)} <span class="count">${p.lineCount}</span></button>`).join('')}
       </div>
       ${hidden > 0 ? `<button class="btn ghost more" data-action="more">이전 대사 ${hidden}개 더 보기</button>` : ''}
-      ${rows || `<div class="empty-state"><div class="glyph">${ui.favOnly ? '☆' : '🔍'}</div><p>${ui.favOnly ? '마음에 드는 대사 옆 ☆를 누르면 여기에 모여요.' : '찾는 대사가 없어요.'}</p></div>`}
+      ${rows || `<div class="empty-state"><p>${ui.favOnly ? '즐겨찾기한 대사가 없어요.' : '검색 결과가 없어요.'}</p></div>`}
     `;
   }
 
@@ -378,7 +373,7 @@
       : [...cur, { key, msgId: line.msgId, speaker: line.speaker, text: line.text, scene: sceneLabel(line.scene), savedAt: Date.now() }];
     data.favorites = next;
     await chrome.storage.local.set({ [k]: next });
-    snack(exists ? '즐겨찾기에서 뺐어요' : '★ 즐겨찾기에 담았어요');
+    snack(exists ? '즐겨찾기에서 뺐어요' : '즐겨찾기에 추가했어요');
     render();
   }
 
@@ -387,7 +382,7 @@
     if (!line) return;
     try {
       await navigator.clipboard.writeText(`${line.speaker}: ${line.text}`);
-      snack('대사를 복사했어요');
+      snack('복사했어요');
     } catch (_) {
       snack('복사하지 못했어요');
     }
@@ -399,8 +394,8 @@
     const title = safeName(data.record.plot && data.record.plot.title);
     const d = new Date();
     const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    download(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${title} 스토리노트 ${stamp}.md`);
-    snack('스토리 노트를 내보냈어요');
+    download(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${title}_${stamp}.md`);
+    snack('파일로 저장했어요');
   }
 
   // ---------- card modal ----------
@@ -427,7 +422,7 @@
     $('#card-themes').innerHTML = Object.entries(THEMES).map(([k, t]) =>
       `<button class="chip text-only ${cardState.theme === k ? 'active' : ''}" data-card-theme="${k}">${t.label}</button>`).join('');
     $('#card-ratios').innerHTML = Object.keys(RATIOS).map((k) =>
-      `<button class="chip text-only ${cardState.ratio === k ? 'active' : ''}" data-card-ratio="${k}">${k === '9:16' ? '9:16 스토리' : k === '1:1' ? '1:1 정사각' : '4:5 피드'}</button>`).join('');
+      `<button class="chip text-only ${cardState.ratio === k ? 'active' : ''}" data-card-ratio="${k}">${k}</button>`).join('');
   }
 
   async function openCard(key) {
@@ -453,16 +448,16 @@
     if (t.id === 'card-save') {
       const blob = await canvasBlob();
       if (!blob) return snack('이미지를 만들지 못했어요');
-      download(blob, `${safeName(cardState.line.speaker)} 명대사.png`);
-      snack('카드를 저장했어요');
+      download(blob, `${safeName(cardState.line.speaker)} 대사 카드.png`);
+      snack('저장했어요');
     }
     if (t.id === 'card-copy') {
       try {
         const blob = await canvasBlob();
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        snack('카드 이미지를 복사했어요 — 붙여넣기로 공유하세요');
+        snack('이미지를 복사했어요');
       } catch (_) {
-        snack('복사가 막혀 있어요. PNG 저장을 써주세요');
+        snack('이미지 복사가 안 돼요. PNG로 저장해 주세요.');
       }
     }
   });

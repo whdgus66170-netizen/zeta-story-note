@@ -1,14 +1,14 @@
 /*
- * 명대사 카드 그리기 (canvas)
+ * 대사 카드 그리기 (canvas)
  */
 (function (root) {
   const FONT = "Pretendard, 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif";
 
   const THEMES = {
-    night: { label: '밤보라', bg: ['#1b1330', '#3a2470', '#12101a'], text: '#ffffff', sub: '#cfc3f5', accent: '#b9a6ff', mark: 'rgba(185,166,255,.35)', photo: false },
-    rose: { label: '로즈', bg: ['#2a0f19', '#6e2140', '#1a0a10'], text: '#fff6f8', sub: '#f3c2cf', accent: '#ff9db5', mark: 'rgba(255,157,181,.35)', photo: false },
-    paper: { label: '종이', bg: ['#f5efe4', '#efe6d6', '#e7dcc8'], text: '#231d17', sub: '#6f6152', accent: '#8a5a2b', mark: 'rgba(138,90,43,.22)', photo: false },
-    photo: { label: '캐릭터 사진', bg: ['#111', '#111', '#111'], text: '#ffffff', sub: '#e3dcef', accent: '#ffffff', mark: 'rgba(255,255,255,.3)', photo: true }
+    night: { label: '어두운', bg: '#1c1a22', text: '#f4f2f7', sub: '#a7a1b3', accent: '#8b6cff', mark: 'rgba(255,255,255,.14)', photo: false },
+    rose: { label: '와인', bg: '#3a1823', text: '#fbeff2', sub: '#d9aab7', accent: '#e8849c', mark: 'rgba(255,255,255,.16)', photo: false },
+    paper: { label: '종이', bg: '#f3eee4', text: '#231d17', sub: '#7a6b5b', accent: '#8a5a2b', mark: 'rgba(60,40,20,.15)', photo: false },
+    photo: { label: '사진', bg: '#111111', text: '#ffffff', sub: '#e3dcef', accent: '#ffffff', mark: 'rgba(255,255,255,.3)', photo: true }
   };
   const RATIOS = { '1:1': [1080, 1080], '4:5': [1080, 1350], '9:16': [1080, 1920] };
 
@@ -80,34 +80,19 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
     } else {
-      const g = ctx.createLinearGradient(0, 0, W, H);
-      g.addColorStop(0, theme.bg[0]);
-      g.addColorStop(0.55, theme.bg[1]);
-      g.addColorStop(1, theme.bg[2]);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      // 은은한 빛 번짐
-      const glow = ctx.createRadialGradient(W * 0.85, H * 0.12, 0, W * 0.85, H * 0.12, W * 0.7);
-      glow.addColorStop(0, theme.photo ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,.10)');
-      glow.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = glow;
+      ctx.fillStyle = theme.bg;
       ctx.fillRect(0, 0, W, H);
     }
 
     const pad = 96;
-    // 상단 라벨
-    ctx.fillStyle = theme.sub;
-    ctx.font = `700 26px ${FONT}`;
     ctx.textBaseline = 'top';
-    ctx.fillText('ZETA  ·  STORY NOTE', pad, pad);
-
     // 따옴표 장식
     ctx.fillStyle = theme.mark;
     ctx.font = `800 260px Georgia, serif`;
-    ctx.fillText('“', pad - 18, pad + 40);
+    ctx.fillText('“', pad - 18, pad - 20);
 
     // 본문 대사: 영역에 맞을 때까지 글자 크기를 줄인다
-    const textTop = pad + 230;
+    const textTop = pad + 170;
     const footerH = 300;
     const areaH = H - textTop - footerH;
     const maxW = W - pad * 2;
@@ -153,7 +138,7 @@
       ctx.beginPath();
       ctx.arc(pad + av / 2, footY + av / 2, av / 2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = theme.bg[0];
+      ctx.fillStyle = theme.bg;
       ctx.font = `800 40px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -167,7 +152,7 @@
     ctx.fillText(opts.speaker || '', nameX, footY + 4);
     ctx.fillStyle = theme.sub;
     ctx.font = `500 27px ${FONT}`;
-    const sceneLine = opts.sceneTitle ? `📍 ${opts.sceneTitle}` : '';
+    const sceneLine = opts.sceneTitle || '';
     const fit = (s, w) => {
       if (ctx.measureText(s).width <= w) return s;
       while (s.length > 1 && ctx.measureText(`${s}…`).width > w) s = s.slice(0, -1);
@@ -180,9 +165,9 @@
     ctx.fillRect(pad, H - pad - 52, W - pad * 2, 2);
     ctx.fillStyle = theme.sub;
     ctx.font = `600 26px ${FONT}`;
-    ctx.fillText(fit(opts.plotTitle ? `『${opts.plotTitle}』 에서` : 'zeta-ai.io', W - pad * 2 - 200), pad, H - pad - 28);
+    ctx.fillText(fit(opts.plotTitle ? `${opts.plotTitle}` : '', W - pad * 2 - 200), pad, H - pad - 28);
     ctx.textAlign = 'right';
-    ctx.fillText('zeta-ai.io', W - pad, H - pad - 28);
+    ctx.fillText('zeta', W - pad, H - pad - 28);
     ctx.textAlign = 'left';
   }
 
