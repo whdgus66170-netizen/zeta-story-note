@@ -1,5 +1,5 @@
 /*
- * 제타 스토리 노트 — 대화 → 스토리 정리 로직 (content script와 사이드 패널이 같이 사용)
+ * 대화를 장면, 인물, 대사로 정리하는 로직 (content script와 사이드 패널이 같이 사용)
  */
 (function (root) {
   const ZSN = {};
@@ -174,7 +174,7 @@
       const dayChanged = info.day && info.day !== cur.day;
       const placeChanged = info.place && info.place !== cur.place;
       if (!scene || dayChanged || placeChanged) {
-        // 상황창이 첫 대사 뒤에 따로 오는 경우(제타 소개 메시지가 이렇게 옴), 아직 일차·장소가 없는 장면에 채워 넣는다
+        // 상황창이 첫 대사 뒤에 따로 오는 경우(제타 소개 메시지가 이렇게 옴), 아직 일차나 장소가 없는 장면에 채워 넣는다
         if (scene && !scene.day && !scene.place) {
           scene.day = info.day || scene.day;
           scene.place = info.place || scene.place;
@@ -297,7 +297,7 @@
     const bits = [];
     if (scene.day) bits.push(scene.day);
     if (scene.place) bits.push(scene.place);
-    return bits.length ? bits.join(' · ') : (scene.index === 0 ? '프롤로그' : `장면 ${scene.index + 1}`);
+    return bits.length ? bits.join(', ') : (scene.index === 0 ? '프롤로그' : `장면 ${scene.index + 1}`);
   };
 
   // ---------- 마크다운 내보내기 ----------
@@ -305,28 +305,28 @@
   ZSN.toMarkdown = (record, story, favorites) => {
     const title = (record.plot && record.plot.title) || '제타 대화';
     const favKeys = new Set((favorites || []).map((f) => f.key));
-    const out = [`# ${title} — 스토리 노트`, ''];
-    out.push(`- 정리한 메시지: ${story.messageCount}개 / 장면 ${story.scenes.length}개`);
+    const out = [`# ${title}`, ''];
+    out.push(`메시지 ${story.messageCount}개, 장면 ${story.scenes.length}개`);
     if (story.current.day || story.current.place) {
-      out.push(`- 현재: ${[story.current.day, story.current.place].filter(Boolean).join(' · ')}${story.current.situation ? ` — ${story.current.situation}` : ''}`);
+      out.push('', `지금: ${[story.current.day, story.current.place].filter(Boolean).join(', ')}${story.current.situation ? ` (${story.current.situation})` : ''}`);
     }
     out.push('', '## 등장인물', '');
     story.speakers.filter((s) => !s.isNarrator).forEach((s) => {
-      out.push(`- **${s.name}**${s.isUser ? ' (나)' : ''} — 대사 ${s.lineCount}줄, ${s.firstScene + 1}번째 장면 첫 등장`);
+      out.push(`- **${s.name}**${s.isUser ? ' (나)' : ''}: 대사 ${s.lineCount}줄, ${s.firstScene + 1}번째 장면에서 처음 나옴`);
     });
     story.scenes.forEach((scene) => {
       out.push('', `## ${scene.index + 1}. ${ZSN.sceneTitle(scene)}`, '');
-      scene.beats.forEach((b) => out.push(`- 🎬 ${b.text}`));
+      scene.beats.forEach((b) => out.push(`- 상황: ${b.text}`));
       if (scene.beats.length) out.push('');
       story.lines.filter((l) => l.scene === scene.index).forEach((l) => {
         out.push(`- **${l.speaker}**: ${l.text}${favKeys.has(l.key) ? ' ★' : ''}`);
       });
     });
     if (favorites && favorites.length) {
-      out.push('', '## ★ 즐겨찾은 대사', '');
+      out.push('', '## 즐겨찾기한 대사', '');
       favorites.forEach((f) => out.push(`- **${f.speaker}**: ${f.text}`));
     }
-    out.push('', `_제타 스토리 노트로 정리함 · ${new Date().toLocaleString('ko-KR')}_`, '');
+    out.push('', `(${new Date().toLocaleString('ko-KR')} 저장)`, '');
     return out.join('\n');
   };
 

@@ -1,7 +1,7 @@
 /*
- * 제타 스토리 노트 — content script (격리된 world)
+ * 스토리 노트 content script (격리된 world)
  * inject.js가 보내준 대화 데이터를 대화방별로 chrome.storage.local에 쌓고,
- * 페이지에 "스토리 노트" 버튼과 장면 전환 알림을 띄운다.
+ * 페이지에 스토리 노트 버튼과 장면 전환 알림을 띄운다.
  */
 (() => {
   const ZSN = globalThis.ZSN;
@@ -117,31 +117,31 @@
           position: fixed; right: 18px; bottom: 96px;
           display: flex; align-items: center; gap: 6px;
           padding: 9px 14px 9px 11px; border-radius: 999px;
-          background: rgba(32, 28, 44, .92); color: #f3efff;
-          border: 1px solid rgba(166, 140, 255, .35);
+          background: #24212c; color: #f3efff;
+          border: 1px solid rgba(255, 255, 255, .14);
           box-shadow: 0 6px 24px rgba(0,0,0,.35);
           font: 600 13px/1 Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-          cursor: pointer; backdrop-filter: blur(8px);
-          transition: transform .15s ease, background .15s ease;
+          cursor: pointer;
+          transition: background .15s ease;
         }
-        .launcher:hover { transform: translateY(-2px); background: rgba(52, 40, 86, .95); }
+        .launcher:hover { background: #2e2a38; }
         .launcher[hidden] { display: none; }
         .toast {
           position: fixed; left: 50%; top: 72px; transform: translate(-50%, -12px);
           min-width: 240px; max-width: min(420px, 86vw);
           padding: 12px 16px; border-radius: 14px;
-          background: linear-gradient(135deg, rgba(58, 38, 110, .96), rgba(28, 22, 44, .96));
-          color: #fff; border: 1px solid rgba(180, 160, 255, .35);
+          background: #24212c;
+          color: #fff; border: 1px solid rgba(255, 255, 255, .12);
           box-shadow: 0 10px 30px rgba(0,0,0,.4);
           font: 500 13px/1.45 Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
           opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
         }
         .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-        .toast b { display: block; font-size: 11px; letter-spacing: .08em; color: #c9b8ff; margin-bottom: 3px; }
+        .toast b { display: block; font-size: 12px; font-weight: 500; color: #a9a2b8; margin-bottom: 2px; }
         .toast .title { font-size: 15px; font-weight: 700; }
         .toast .sub { color: #d9d2ee; margin-top: 2px; }
       </style>
-      <button class="launcher" type="button" hidden title="스토리 노트 열기">📖 스토리 노트</button>
+      <button class="launcher" type="button" hidden title="스토리 노트 열기"><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5c2.5-1 5-1 7 .8v10.5c-2-1.6-4.5-1.6-7-.6zM17 4.5c-2.5-1-5-1-7 .8v10.5c2-1.6 4.5-1.6 7-.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>스토리 노트</button>
       <div class="toast" role="status" aria-live="polite"></div>
     `;
     shadow.querySelector('.launcher').addEventListener('click', openPanel);
@@ -171,7 +171,7 @@
   function showSceneToast(scene, count) {
     if (!settings.sceneToast || !scene) return;
     const sub = scene.beats.length ? scene.beats[scene.beats.length - 1].text : '';
-    toast(`<b>SCENE ${count} · 장면 전환</b><div class="title">${esc(ZSN.sceneTitle(scene))}</div>${sub ? `<div class="sub">🎬 ${esc(sub)}</div>` : ''}`);
+    toast(`<b>장면이 바뀌었어요 (${count})</b><div class="title">${esc(ZSN.sceneTitle(scene))}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}`);
   }
 
   async function openPanel() {
@@ -179,7 +179,7 @@
       const res = await chrome.runtime.sendMessage({ type: 'zsn:openPanel' });
       if (!res || !res.ok) throw new Error(res && res.error);
     } catch (_) {
-      toast('<b>스토리 노트</b><div class="sub">브라우저 오른쪽 위 확장 프로그램 아이콘(🧩)에서 「제타 스토리 노트」를 눌러 열어주세요.</div>', 5200);
+      toast('<div class="sub">주소창 오른쪽 확장 프로그램 버튼에서 스토리 노트를 눌러 주세요.</div>', 5200);
     }
   }
 

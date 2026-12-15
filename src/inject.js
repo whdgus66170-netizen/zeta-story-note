@@ -1,11 +1,11 @@
 /*
- * 제타 스토리 노트 — 페이지(MAIN world) 스크립트
+ * 스토리 노트 페이지(MAIN world) 스크립트
  *
- * 제타 웹이 스스로 주고받는 대화 API 응답을 "같이 읽기만" 한다.
+ * 제타 웹이 주고받는 대화 API 응답을 옆에서 읽기만 한다.
  *  - GET  /v1/rooms/{roomId}                 → 플롯(캐릭터) 정보
  *  - GET  /v1/rooms/{roomId}/messages?...    → 대화 기록 (스크롤로 불러오는 이전 기록 포함)
  *  - POST /v1/rooms/{roomId}/messages/stream → 새 답장 (SSE, CHAT_COMPLETE 이벤트)
- * 요청을 새로 보내거나, 토큰·쿠키를 건드리지 않는다. 응답은 clone()으로 복제해서 읽는다.
+ * 요청을 새로 보내거나, 토큰이나 쿠키를 건드리지 않는다. 응답은 clone()으로 복제해서 읽는다.
  */
 (() => {
   if (window.__zetaStoryNoteInjected) return;
